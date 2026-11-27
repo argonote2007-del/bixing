@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#101216">
+<title>BOXING DODGE TRAINER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101216;color:#f4f4f4;font-family:-apple-system,BlinkMacSystemFont,"Arial",sans-serif;padding:22px 17px 35px}
+.container{max-width:520px;margin:auto}
+header{text-align:center;margin:12px 0 25px}
+.logo{font-size:12px;letter-spacing:4px;color:#ff4545;font-weight:800}
+h1{font-size:29px;margin:9px 0 5px;font-weight:900}
+.subtitle{font-size:12px;color:#888}
+.card{background:#1b1e24;border:1px solid #30343d;border-radius:17px;padding:18px;margin-bottom:14px}
+.section-title{font-size:12px;color:#aaa;letter-spacing:1.5px;font-weight:800;margin-bottom:14px}
+.directions{display:flex;gap:12px}
+.direction{flex:1;text-align:center;background:#252a33;border-radius:13px;padding:20px 8px;border:1px solid #363c47;transition:.12s}
+.direction .arrow{font-size:36px;font-weight:900}
+.direction .word{font-size:13px;font-weight:800;margin-top:7px}
+.direction.active{background:#ff4545;color:white;border-color:#ff4545;transform:scale(1.025)}
+.status{text-align:center;margin:20px 0 12px}
+#phase{font-size:13px;color:#ff5555;font-weight:800;letter-spacing:2px}
+#timer{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;margin:5px 0}
+#roundText{font-size:13px;color:#aaa}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.stat{background:#252a33;border-radius:12px;padding:13px 5px;text-align:center}
+.stat strong{display:block;font-size:23px}
+.stat span{font-size:10px;color:#999}
+button{border:0;border-radius:12px;padding:15px 10px;font-size:14px;font-weight:800;cursor:pointer;color:white;background:#303640}
+button:active{opacity:.75}
+button:disabled{opacity:.45;cursor:not-allowed}
+.main-btn{width:100%;background:#ff4545;font-size:17px;padding:18px}
+.secondary{flex:1}
+.btn-row{display:flex;gap:9px;margin-top:10px}
+label{display:block;font-size:12px;color:#bbb;margin:13px 0 8px}
+input[type=range]{width:100%;accent-color:#ff4545}
+.value{float:right;color:white;font-weight:800}
+select{width:100%;padding:12px;border-radius:10px;background:#252a33;color:white;border:1px solid #414752;font-size:14px}
+.note{font-size:11px;color:#858b96;line-height:1.65;margin-top:12px}
+#message{text-align:center;color:#aaa;font-size:12px;margin:12px 0}
+.footer{text-align:center;color:#555;font-size:10px;margin-top:22px}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <div class="logo">BOXING TRAINING SYSTEM</div>
+  <h1>DODGE TRAINER</h1>
+  <div class="subtitle">STEREO REACTION &amp; EVASION TRAINING</div>
+</header>
+
+<div class="card">
+  <div class="section-title">DIRECTION SIGNAL</div>
+  <div class="directions">
+    <div class="direction" id="leftBox"><div class="arrow">←</div><div class="word">LEFT</div></div>
+    <div class="direction" id="rightBox"><div class="arrow">→</div><div class="word">RIGHT</div></div>
+  </div>
+  <div class="status">
+    <div id="phase">READY</div>
+    <div id="timer">00:00</div>
+    <div id="roundText">훈련을 시작할 준비가 됐어</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong id="total">0</strong><span>전체 신호</span></div>
+    <div class="stat"><strong id="leftCount">0</strong><span>왼쪽</span></div>
+    <div class="stat"><strong id="rightCount">0</strong><span>오른쪽</span></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="section-title">TRAINING SETTINGS</div>
+  <label>신호 간격 <span class="value" id="intervalValue">2~4초</span></label>
+  <input id="interval" type="range" min="1" max="5" value="2">
+  <div class="note">값이 커질수록 신호 사이의 간격이 길어져.</div>
+  <label>라운드 시간 <span class="value" id="roundValue">60초</span></label>
+  <input id="roundDuration" type="range" min="30" max="180" step="15" value="60">
+  <label>휴식 시간 <span class="value" id="restValue">20초</span></label>
+  <input id="restDuration" type="range" min="10" max="60" step="5" value="20">
+  <label>라운드 수</label>
+  <select id="rounds">
+    <option value="1">1 라운드</option>
+    <option value="2">2 라운드</option>
+    <option value="3" selected>3 라운드</option>
+    <option value="4">4 라운드</option>
+    <option value="5">5 라운드</option>
+  </select>
+</div>
+
+<div class="card">
+  <div class="section-title">AUDIO TEST</div>
+  <div class="btn-row">
+    <button class="secondary" onclick="testSound('left')">← 왼쪽 소리</button>
+    <button class="secondary" onclick="testSound('right')">오른쪽 소리 →</button>
+  </div>
+  <div class="note">이어폰을 착용한 뒤 양쪽 소리가 정확하게 구분되는지 먼저 확인해줘. 기기의 모노 오디오 설정이 켜져 있으면 좌우 구분이 어려울 수 있어.</div>
+</div>
+
+<button class="main-btn" id="startBtn" onclick="startTraining()">훈련 시작</button>
+<div class="btn-row">
+  <button class="secondary" id="pauseBtn" onclick="pauseTraining()" disabled>일시정지</button>
+  <button class="secondary" onclick="stopTraining()">종료 / 초기화</button>
+</div>
+<div id="message">이어폰을 연결하고 좌우 소리를 테스트해봐.</div>
+<div class="footer">BOXING DODGE TRAINER · VERSION 1.0</div>
+</div>
+
+<script>
+let audioContext=null, running=false, paused=false, loop=null;
+let phase="ready", currentRound=1, totalRounds=3;
+let phaseRemaining=60, cueRemaining=0, lastTick=0;
+let totalSignals=0, leftSignals=0, rightSignals=0;
+
+const $=id=>document.getElementById(id);
+
+function updateSettings(){
+  const level=Number($("interval").value);
+  const min=1+(level-1)*0.5, max=min+1.5;
+  $("intervalValue").textContent=min.toFixed(1).replace(".0","")+"~"+max.toFixed(1).replace(".0","")+"초";
+  $("roundValue").textContent=$("roundDuration").value+"초";
+  $("restValue").textContent=$("restDuration").value+"초";
+}
+["interval","roundDuration","restDuration"].forEach(id=>$(id).addEventListener("input",updateSettings));
+updateSettings();
+
+async function getAudio(){
+  if(!audioContext){
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;
+    if(!AudioCtx){alert("이 브라우저에서는 오디오 기능을 지원하지 않아.");return null;}
+    audioContext=new AudioCtx();
+  }
+  if(audioContext.state==="suspended") await audioContext.resume();
+  return audioContext;
+}
+
+async function playBeep(side){
+  const ctx=await getAudio();
+  if(!ctx)return;
+  const oscillator=ctx.createOscillator(), gain=ctx.createGain();
+  const panner=ctx.createStereoPanner?ctx.createStereoPanner():null;
+  oscillator.type="sine";
+  oscillator.frequency.value=side==="left"?650:900;
+  gain.gain.setValueAtTime(0.0001,ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.12,ctx.currentTime+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.16);
+  if(panner){
+    panner.pan.value=side==="left"?-1:1;
+    oscillator.connect(gain);gain.connect(panner);panner.connect(ctx.destination);
+  }else{oscillator.connect(gain);gain.connect(ctx.destination);}
+  oscillator.start();oscillator.stop(ctx.currentTime+0.18);
+  showDirection(side);
+}
+
+function showDirection(side){
+  $("leftBox").classList.toggle("active",side==="left");
+  $("rightBox").classList.toggle("active",side==="right");
+  setTimeout(()=>{
+    $("leftBox").classList.remove("active");
+    $("rightBox").classList.remove("active");
+  },350);
+}
+
+async function testSound(side){
+  if(running&&!paused)return;
+  try{
+    await playBeep(side);
+    $("message").textContent=side==="left"?"왼쪽 신호 테스트":"오른쪽 신호 테스트";
+  }catch(e){$("message").textContent="오디오를 재생할 수 없어. 화면을 한 번 누르고 다시 시도해줘.";}
+}
+
+function randomInterval(){
+  const level=Number($("interval").value);
+  const min=1+(level-1)*0.5, max=min+1.5;
+  return min+Math.random()*(max-min);
+}
+function updateStats(){
+  $("total").textContent=totalSignals;
+  $("leftCount").textContent=leftSignals;
+  $("rightCount").textContent=rightSignals;
+}
+function formatTime(seconds){
+  const s=Math.max(0,Math.ceil(seconds));
+  return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+}
+function updateDisplay(){
+  $("timer").textContent=formatTime(phaseRemaining);
+  if(phase==="round"){
+    $("phase").textContent="TRAINING";
+    $("roundText").textContent="ROUND "+currentRound+" / "+totalRounds;
+  }else if(phase==="rest"){
+    $("phase").textContent="REST";
+    $("roundText").textContent="다음 라운드를 준비해";
+  }
+}
+
+async function startTraining(){
+  if(running)return;
+  try{if(!await getAudio())return;}
+  catch(e){$("message").textContent="오디오를 시작할 수 없어. 다시 눌러줘.";return;}
+  totalSignals=leftSignals=rightSignals=0;
+  updateStats();
+  totalRounds=Number($("rounds").value);
+  currentRound=1;
+  phase="round";
+  phaseRemaining=Number($("roundDuration").value);
+  cueRemaining=1.5;
+  running=true;paused=false;lastTick=Date.now();
+  $("startBtn").disabled=true;
+  $("pauseBtn").disabled=false;
+  $("startBtn").textContent="훈련 진행 중";
+  $("message").textContent="신호에 맞춰 작고 안정적으로 회피해봐.";
+  updateDisplay();
+  loop=setInterval(tick,100);
+}
+
+function tick(){
+  const now=Date.now(), delta=Math.min((now-lastTick)/1000,0.3);
+  lastTick=now;
+  phaseRemaining-=delta;
+  if(phase==="round"){
+    cueRemaining-=delta;
+    if(cueRemaining<=0){
+      const side=Math.random()<0.5?"left":"right";
+      playBeep(side);
+      totalSignals++;
+      if(side==="left")leftSignals++;else rightSignals++;
+      updateStats();
+      cueRemaining=randomInterval();
+    }
+  }
+  if(phaseRemaining<=0){
+    if(phase==="round"){
+      if(currentRound>=totalRounds){finishTraining();return;}
+      phase="rest";
+      phaseRemaining=Number($("restDuration").value);
+      $("message").textContent="휴식 시간. 호흡을 정리해줘.";
+    }else if(phase==="rest"){
+      currentRound++;
+      phase="round";
+      phaseRemaining=Number($("roundDuration").value);
+      cueRemaining=1.5;
+      $("message").textContent="다음 라운드 시작!";
+    }
+  }
+  updateDisplay();
+}
+
+function pauseTraining(){
+  if(!running)return;
+  if(!paused){
+    paused=true;clearInterval(loop);loop=null;
+    $("pauseBtn").textContent="다시 시작";
+    $("message").textContent="일시정지 상태";
+  }else{
+    paused=false;lastTick=Date.now();
+    loop=setInterval(tick,100);
+    $("pauseBtn").textContent="일시정지";
+    $("message").textContent="훈련을 다시 시작했어.";
+  }
+}
+
+function finishTraining(){
+  clearInterval(loop);loop=null;running=false;paused=false;phase="ready";
+  $("phase").textContent="COMPLETED";
+  $("timer").textContent="00:00";
+  $("roundText").textContent="모든 라운드 완료!";
+  $("startBtn").disabled=false;
+  $("startBtn").textContent="다시 훈련하기";
+  $("pauseBtn").disabled=true;
+  $("pauseBtn").textContent="일시정지";
+  $("message").textContent="훈련 완료! 총 "+totalSignals+"회의 신호에 반응했어.";
+}
+
+function stopTraining(){
+  clearInterval(loop);loop=null;running=false;paused=false;phase="ready";
+  phaseRemaining=0;cueRemaining=0;
+  $("phase").textContent="READY";
+  $("timer").textContent="00:00";
+  $("roundText").textContent="훈련을 시작할 준비가 됐어";
+  $("startBtn").disabled=false;
+  $("startBtn").textContent="훈련 시작";
+  $("pauseBtn").disabled=true;
+  $("pauseBtn").textContent="일시정지";
+  $("leftBox").classList.remove("active");
+  $("rightBox").classList.remove("active");
+  $("message").textContent="훈련이 초기화됐어.";
+}
+</script>
+</body>
+</html>
